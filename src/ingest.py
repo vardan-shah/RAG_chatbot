@@ -20,7 +20,8 @@ from langchain_core.documents import Document
 
 # ── Wikipedia pages to index ───────────────────────────────────────────────
 # Each entry: {url, topic}. Topic is stored as metadata for filtered search.
-# Keep this list curated — quality > quantity. 20 pages → ~1,500 chunks.
+# Keep this list curated — quality > quantity. 33 pages: 3 overview,
+# all 22 tournaments from 1930 to 2022, and 8 players.
 
 WIKIPEDIA_PAGES = [
     # Overview and records
@@ -33,10 +34,15 @@ WIKIPEDIA_PAGES = [
 
     # Tournaments — every edition included for completeness
     {"url": "https://en.wikipedia.org/wiki/1930_FIFA_World_Cup", "topic": "tournament_1930"},
+    {"url": "https://en.wikipedia.org/wiki/1934_FIFA_World_Cup", "topic": "tournament_1934"},
+    {"url": "https://en.wikipedia.org/wiki/1938_FIFA_World_Cup", "topic": "tournament_1938"},
     {"url": "https://en.wikipedia.org/wiki/1950_FIFA_World_Cup", "topic": "tournament_1950"},
+    {"url": "https://en.wikipedia.org/wiki/1954_FIFA_World_Cup", "topic": "tournament_1954"},
     {"url": "https://en.wikipedia.org/wiki/1958_FIFA_World_Cup", "topic": "tournament_1958"},
+    {"url": "https://en.wikipedia.org/wiki/1962_FIFA_World_Cup", "topic": "tournament_1962"},
     {"url": "https://en.wikipedia.org/wiki/1966_FIFA_World_Cup", "topic": "tournament_1966"},
     {"url": "https://en.wikipedia.org/wiki/1970_FIFA_World_Cup", "topic": "tournament_1970"},
+    {"url": "https://en.wikipedia.org/wiki/1974_FIFA_World_Cup", "topic": "tournament_1974"},
     {"url": "https://en.wikipedia.org/wiki/1978_FIFA_World_Cup", "topic": "tournament_1978"},
     {"url": "https://en.wikipedia.org/wiki/1982_FIFA_World_Cup", "topic": "tournament_1982"},
     {"url": "https://en.wikipedia.org/wiki/1986_FIFA_World_Cup", "topic": "tournament_1986"},
@@ -149,7 +155,10 @@ def scrape_wikipedia(url: str, topic: str) -> list[Document]:
         elif element.name in ("p", "li"):
             if current_section == "__skip__":
                 continue
-            text = element.get_text(strip=True)
+            # get_text(strip=True) joins inline tags with no space, so
+            # "won by <a>Uruguay</a>" became "won byUruguay". Taking the raw
+            # text and collapsing whitespace keeps words apart.
+            text = " ".join(element.get_text().split())
             if text:
                 current_paragraphs.append(text)
 

@@ -12,7 +12,7 @@
 | **LLM Engineering** | Full RAG pipeline using LangChain LCEL — not just an API wrapper |
 | **Vector Databases** | ChromaDB with local MiniLM-L6-v2 embeddings (no paid embedding API) |
 | **Multi-turn Conversation** | History-aware retrieval that rewrites follow-up questions before searching |
-| **Data Engineering** | Web scraping pipeline across 26 Wikipedia pages with clean chunking |
+| **Data Engineering** | Web scraping pipeline across 33 Wikipedia pages with clean chunking |
 | **Prompt Engineering** | Anti-hallucination system prompts tuned for Llama's instruction-following behaviour |
 | **Full-Stack** | Streamlit app with source citations, sidebar Q&A, conversation memory |
 
@@ -23,10 +23,10 @@
 ```
 ─── BUILD INDEX (run once) ────────────────────────────────────────────
 
-  Wikipedia (26 pages)
+  Wikipedia (33 pages)
       │ BeautifulSoup scraper · 1.2s polite delay
       ▼
-  Text sections → RecursiveCharacterTextSplitter (512 tok / 50 overlap)
+  Text sections → RecursiveCharacterTextSplitter (1200 chars / 200 overlap)
       │
       ▼
   MiniLM-L6-v2 embeddings (sentence-transformers · runs locally on CPU)
@@ -64,7 +64,7 @@
 | **Embeddings** | `sentence-transformers/all-MiniLM-L6-v2` (local, CPU, no API cost) |
 | **Vector Store** | ChromaDB with persistent local storage |
 | **Data Ingestion** | `requests` + `BeautifulSoup4` web scraper |
-| **Text Splitting** | `RecursiveCharacterTextSplitter` (512 tokens, 50 overlap) |
+| **Text Splitting** | `RecursiveCharacterTextSplitter` (1,200 characters, 200 overlap) |
 | **Frontend** | Streamlit with `st.chat_message`, `st.cache_resource` |
 | **Environment** | `python-dotenv` |
 
@@ -72,10 +72,10 @@
 
 ## Knowledge Base
 
-The `chroma_db/` vector store indexes **26 Wikipedia pages** (~1,500 chunks):
+The `chroma_db/` vector store indexes **33 Wikipedia pages**:
 
 - **3 overview pages** — FIFA World Cup, Records & Statistics, All-Time Top Scorers
-- **18 tournament pages** — every World Cup from 1930 to 2022
+- **22 tournament pages** — every World Cup from 1930 to 2022
 - **8 player pages** — Pelé, Maradona, Ronaldo (Brazil), Klose, Messi, Mbappé, Zidane, Ronaldo (Portugal)
 
 ---
@@ -136,7 +136,7 @@ GROQ_API_KEY=gsk_your_key_here
 
 ### 3. Build the knowledge index
 
-**Run this once.** It scrapes 26 Wikipedia pages, embeds ~1,500 chunks using MiniLM-L6-v2, and persists the vector store to `chroma_db/`.
+**Run this once.** It scrapes 33 Wikipedia pages, embeds the resulting chunks using MiniLM-L6-v2, and persists the vector store to `chroma_db/`.
 
 ```bash
 python build_index.py
@@ -188,7 +188,7 @@ Factual historical Q&A benefits from maximum determinism. Variability introduces
 ## Known Limitations
 
 - Knowledge cutoff: Wikipedia pages were scraped at index build time. No live data.
-- 26 pages do not cover every group stage match or every player — some specific queries will return "I don't have that information."
+- 33 pages do not cover every group stage match or every player — some specific queries will return "I don't have that information."
 - Groq free tier: 500 requests/day, 14,400 tokens/minute.
 - Llama-3.3 occasionally supplements thin context with training knowledge despite strict prompting — source citations reveal when this happens.
 
@@ -196,14 +196,14 @@ Factual historical Q&A benefits from maximum determinism. Variability introduces
 
 ## Part of a larger portfolio
 
-This is **Project 4** in a FIFA World Cup analytics series:
+This is **Project 3** in a FIFA World Cup analytics series:
 
 | # | Project | Key Technologies |
 |---|---|---|
-| 1 | Match Outcome Predictor | Logistic Regression, XGBoost, FastAPI |
-| 2 | xG Engine & AI Scout | StatsBomb, XGBoost, SHAP, Anthropic API, Streamlit |
-| 3 | Penalty Shootout Predictor | PyTorch, D3.js, Flask |
-| **4** | **World Cup RAG Chatbot** | **LangChain, ChromaDB, Groq, Llama-3.3** |
+| 1 | [Match Outcome Predictor](https://github.com/vardan-shah/world_cup_predictor) | Logistic Regression, pandas, scikit-learn |
+| 2 | [xG Engine & AI Scout](https://github.com/vardan-shah/xg_engine) | StatsBomb, XGBoost, SHAP, Groq, Streamlit |
+| **3** | **World Cup RAG Chatbot** | **LangChain, ChromaDB, Groq, Llama-3.3** |
+| 4 | [Live 2026 World Cup Prediction Hub](https://github.com/vardan-shah/live_wc_hub) | Live data pipeline, prediction ledger, pytest, Streamlit |
 
 ---
 
